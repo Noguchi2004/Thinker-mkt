@@ -193,7 +193,7 @@ export function HomeHero({ onOpenShowreel }: HomeHeroProps) {
         </button>
 
         {/* Showreel Control (Bottom Right) */}
-        <div className="hero-reel-control w-full sm:w-auto flex items-center justify-between sm:justify-end gap-4 rounded-2xl bg-[#111A2E]/82 backdrop-blur-xl border border-[#93A8FF]/20 px-4 py-3.5 shadow-[0_20px_50px_rgba(4,7,15,0.55)]">
+        <div className="hero-reel-control w-full sm:w-auto flex items-center justify-between sm:justify-end gap-4 rounded-2xl bg-[#111A2E]/88 thinker-glass-dark border border-[#93A8FF]/20 px-4 py-3.5 shadow-[0_16px_42px_rgba(4,7,15,0.48)]">
           <button
             type="button"
             onClick={() => onOpenShowreel(reelIndex)}

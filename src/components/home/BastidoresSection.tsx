@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { BASTIDORES_CARDS, buildWhatsAppLink } from "@/data/thinkerData";
+import { usePerformanceTier } from "@/lib/performance";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -12,29 +13,54 @@ if (typeof window !== "undefined") {
 
 interface SpotlightTiltCardProps {
   card: (typeof BASTIDORES_CARDS)[number];
+  enableTilt: boolean;
 }
 
-function SpotlightTiltCard({ card }: SpotlightTiltCardProps) {
+function SpotlightTiltCard({ card, enableTilt }: SpotlightTiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const bloomRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!enableTilt || !cardRef.current) return;
     const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = ((e.clientX - rect.left) / rect.width) * 100;
-    const py = ((e.clientY - rect.top) / rect.height) * 100;
-    const ry = ((px - 50) / 50) * 5.5;
-    const rx = ((50 - py) / 50) * 5.5;
+    const bloom = bloomRef.current;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
 
-    setSpot({ x: px, y: py, active: true });
-    setTilt({ rx, ry });
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const px = ((clientX - rect.left) / rect.width) * 100;
+      const py = ((clientY - rect.top) / rect.height) * 100;
+      const ry = ((px - 50) / 50) * 5.2;
+      const rx = ((50 - py) / 50) * 5.2;
+
+      el.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      el.style.background = `radial-gradient(320px circle at ${px.toFixed(1)}% ${py.toFixed(1)}%, rgba(143,166,255,0.75), rgba(147,168,255,0.14) 55%)`;
+
+      if (bloom) {
+        bloom.style.opacity = "1";
+        bloom.style.background = `radial-gradient(280px circle at ${px.toFixed(1)}% ${py.toFixed(1)}%, rgba(143,166,255,0.12), transparent 65%)`;
+      }
+    });
   };
 
   const handleMouseLeave = () => {
-    setSpot((s) => ({ ...s, active: false }));
-    setTilt({ rx: 0, ry: 0 });
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (cardRef.current) {
+      cardRef.current.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+      cardRef.current.style.background = "rgba(147, 168, 255, 0.14)";
+    }
+    if (bloomRef.current) {
+      bloomRef.current.style.opacity = "0";
+    }
   };
 
   return (
@@ -44,21 +70,14 @@ function SpotlightTiltCard({ card }: SpotlightTiltCardProps) {
       onMouseLeave={handleMouseLeave}
       data-cursor="WHATSAPP"
       className="bastidores-card group relative rounded-2xl p-[1px] transition-transform duration-300 ease-out will-change-transform"
-      style={{
-        transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-        background: spot.active
-          ? `radial-gradient(320px circle at ${spot.x}% ${spot.y}%, rgba(143,166,255,0.75), rgba(147,168,255,0.14) 55%)`
-          : "rgba(147, 168, 255, 0.14)",
-      }}
+      style={{ background: "rgba(147, 168, 255, 0.14)" }}
     >
       <div className="relative h-full rounded-[15px] bg-[#111A2E] p-7 sm:p-8 flex flex-col justify-between overflow-hidden">
-        {/* Subtle inner spotlight bloom */}
+        {/* Subtle inner spotlight bloom — mutated directly via ref (0 React re-renders) */}
         <div
+          ref={bloomRef}
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-          style={{
-            opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(280px circle at ${spot.x}% ${spot.y}%, rgba(143,166,255,0.12), transparent 65%)`,
-          }}
+          style={{ opacity: 0 }}
         />
 
         <div className="relative z-10">
@@ -97,6 +116,7 @@ function SpotlightTiltCard({ card }: SpotlightTiltCardProps) {
 
 export function BastidoresSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { tier } = usePerformanceTier();
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -124,7 +144,7 @@ export function BastidoresSection() {
     <section
       id="bastidores"
       ref={sectionRef}
-      className="relative w-full bg-[#080D1A] text-white py-20 sm:py-28 border-t border-white/5"
+      className="relative w-full bg-[#080D1A] text-white py-20 sm:py-28 border-t border-white/5 contain-paint"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         {/* Header */}
@@ -150,7 +170,7 @@ export function BastidoresSection() {
         {/* 3 Tilt + Spotlight Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {BASTIDORES_CARDS.map((card) => (
-            <SpotlightTiltCard key={card.id} card={card} />
+            <SpotlightTiltCard key={card.id} card={card} enableTilt={tier !== "low"} />
           ))}
         </div>
       </div>

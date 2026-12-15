@@ -39,25 +39,23 @@ export function ComoAtuamosSection() {
         }
       );
 
-      // Portal Expansion effect on scroll
+      // Portal Expansion effect on scroll (GPU-only transform — zero per-frame border-radius repaint)
       if (portalRef.current) {
         gsap.fromTo(
           portalRef.current,
           {
-            scale: 0.88,
-            borderRadius: "40px",
-            y: 44,
+            scale: 0.9,
+            y: 40,
           },
           {
             scale: 1,
-            borderRadius: "24px",
             y: 0,
             ease: "none",
             scrollTrigger: {
               trigger: portalRef.current,
               start: "top 88%",
               end: "top 24%",
-              scrub: 0.7,
+              scrub: 0.6,
             },
           }
         );
@@ -73,7 +71,7 @@ export function ComoAtuamosSection() {
     <section
       id="como-atuamos"
       ref={sectionRef}
-      className="relative w-full bg-[#080D1A] text-white py-24 sm:py-32 overflow-hidden"
+      className="relative w-full bg-[#080D1A] text-white py-24 sm:py-32 overflow-hidden contain-paint"
     >
       <div className="pointer-events-none absolute inset-0 bg-blueprint-grid opacity-25" />
 
@@ -103,7 +101,7 @@ export function ComoAtuamosSection() {
         {/* Portal Expansion Panel */}
         <div
           ref={portalRef}
-          className="relative w-full bg-[#111A2E] border border-[#93A8FF]/20 overflow-hidden shadow-[0_30px_90px_rgba(4,7,15,0.65)] will-change-transform"
+          className="relative w-full rounded-3xl bg-[#111A2E] border border-[#93A8FF]/20 overflow-hidden shadow-[0_24px_70px_rgba(4,7,15,0.58)] will-change-transform"
         >
           {/* Ambient Top Accent Line */}
           <div className="h-[2px] w-full bg-gradient-to-r from-[#7C5CFF] via-[#8FA6FF] to-[#38BDF8]" />

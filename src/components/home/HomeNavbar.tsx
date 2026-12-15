@@ -36,10 +36,10 @@ export function HomeNavbar() {
       <header className="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 pt-4 pointer-events-none">
         <nav
           aria-label="Navegação principal"
-          className={`pointer-events-auto mx-auto max-w-7xl rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between transition-all duration-500 ${
+          className={`pointer-events-auto mx-auto max-w-7xl rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between transition-all duration-500 thinker-glass-dark ${
             scrolled
-              ? "bg-[#080D1A]/85 backdrop-blur-xl border border-[#93A8FF]/20 shadow-[0_18px_50px_rgba(4,7,15,0.55)]"
-              : "bg-[#080D1A]/55 backdrop-blur-md border border-[#93A8FF]/12"
+              ? "bg-[#080D1A]/88 border border-[#93A8FF]/20 shadow-[0_14px_38px_rgba(4,7,15,0.48)]"
+              : "bg-[#080D1A]/62 border border-[#93A8FF]/12"
           }`}
         >
           {/* Logo */}
@@ -118,7 +118,7 @@ export function HomeNavbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-4 top-[84px] z-50 lg:hidden rounded-2xl bg-[#0B1221]/96 backdrop-blur-xl border border-[#93A8FF]/20 p-5 shadow-2xl"
+            className="fixed inset-x-4 top-[84px] z-50 lg:hidden rounded-2xl bg-[#0B1221]/96 thinker-glass-dark border border-[#93A8FF]/20 p-5 shadow-2xl"
           >
             <div className="flex flex-col gap-1.5">
               {HOME_NAV_LINKS.map((item) => {

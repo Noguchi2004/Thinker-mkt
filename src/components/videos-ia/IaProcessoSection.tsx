@@ -61,7 +61,7 @@ export function IaProcessoSection({ onOpenBriefing }: IaProcessoSectionProps) {
     <section
       id="processo-ia"
       ref={sectionRef}
-      className="relative w-full bg-[#F5F6FA] text-[#0B1221] py-20 sm:py-28 border-t border-[#0B1221]/8"
+      className="relative w-full bg-[#F5F6FA] text-[#0B1221] py-20 sm:py-28 border-t border-[#0B1221]/8 contain-paint"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         {/* Header */}

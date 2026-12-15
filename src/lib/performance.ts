@@ -4,23 +4,49 @@ import { useEffect, useState, RefObject } from "react";
 
 export type PerformanceTier = "high" | "medium" | "low";
 
-interface PerformanceProfile {
+export interface PerformanceProfile {
   tier: PerformanceTier;
   reducedMotion: boolean;
 }
 
-let cachedProfile: PerformanceProfile | null = null;
+const STORAGE_KEY = "thinker_perf_tier_v1";
+
+let currentProfile: PerformanceProfile | null = null;
+const listeners = new Set<() => void>();
+
+function notifyListeners() {
+  listeners.forEach((fn) => fn());
+}
+
+function applyDomPerfAttribute(tier: PerformanceTier) {
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.perf = tier;
+  }
+}
 
 function detectHardwareProfile(): PerformanceProfile {
   if (typeof window === "undefined") {
     return { tier: "medium", reducedMotion: false };
   }
-  if (cachedProfile) return cachedProfile;
+  if (currentProfile) return currentProfile;
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reducedMotion) {
-    cachedProfile = { tier: "low", reducedMotion: true };
-    return cachedProfile;
+    currentProfile = { tier: "low", reducedMotion: true };
+    applyDomPerfAttribute("low");
+    return currentProfile;
+  }
+
+  // Respect any runtime FPS downgrade cached during this session
+  try {
+    const saved = sessionStorage.getItem(STORAGE_KEY) as PerformanceTier | null;
+    if (saved === "low" || saved === "medium" || saved === "high") {
+      currentProfile = { tier: saved, reducedMotion: false };
+      applyDomPerfAttribute(saved);
+      return currentProfile;
+    }
+  } catch {
+    // ignore storage errors
   }
 
   const cores = navigator.hardwareConcurrency || 4;
@@ -54,19 +80,41 @@ function detectHardwareProfile(): PerformanceProfile {
     );
 
   const isWeakIntegratedGpu =
-    /intel.*(hd graphics [2345]\d{2}|uhd graphics 60[05]|celeron|pentium|gma)|amd.*radeon\(tm\) r[234]\b|mali-4|adreno [34]\d\d/i.test(
+    /intel.*(hd graphics|uhd graphics 6[012]\d|uhd graphics|iris|celeron|pentium|gma)|amd.*radeon\(tm\) (r[2345]|vega [368])|mali-4|mali-g5|adreno [345]\d\d/i.test(
       rendererStr
     );
 
+  let tier: PerformanceTier = "high";
   if (!webglSupported || isSoftwareRenderer || cores <= 2 || memory <= 2) {
-    cachedProfile = { tier: "low", reducedMotion: false };
+    tier = "low";
   } else if (isWeakIntegratedGpu || cores <= 4 || memory <= 4) {
-    cachedProfile = { tier: "medium", reducedMotion: false };
-  } else {
-    cachedProfile = { tier: "high", reducedMotion: false };
+    tier = "medium";
   }
 
-  return cachedProfile;
+  currentProfile = { tier, reducedMotion: false };
+  applyDomPerfAttribute(tier);
+  return currentProfile;
+}
+
+/**
+ * Automatically steps down one graphics tier when live FPS drops on weak real-world hardware.
+ * high -> medium -> low
+ */
+export function downgradePerformanceTier(): void {
+  const profile = detectHardwareProfile();
+  if (profile.tier === "low") return;
+
+  const nextTier: PerformanceTier = profile.tier === "high" ? "medium" : "low";
+  currentProfile = { ...profile, tier: nextTier };
+  applyDomPerfAttribute(nextTier);
+
+  try {
+    sessionStorage.setItem(STORAGE_KEY, nextTier);
+  } catch {
+    // ignore
+  }
+
+  notifyListeners();
 }
 
 export function usePerformanceTier(): PerformanceProfile {
@@ -76,15 +124,21 @@ export function usePerformanceTier(): PerformanceProfile {
   });
 
   useEffect(() => {
-    setProfile(detectHardwareProfile());
+    const sync = () => setProfile({ ...detectHardwareProfile() });
+    sync();
+    listeners.add(sync);
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = () => {
-      cachedProfile = null;
-      setProfile(detectHardwareProfile());
+      currentProfile = null;
+      sync();
     };
     mq.addEventListener?.("change", onChange);
-    return () => mq.removeEventListener?.("change", onChange);
+
+    return () => {
+      listeners.delete(sync);
+      mq.removeEventListener?.("change", onChange);
+    };
   }, []);
 
   return profile;
@@ -92,7 +146,7 @@ export function usePerformanceTier(): PerformanceProfile {
 
 /**
  * Tracks whether an element is near/inside the viewport AND the browser tab is active.
- * Used to pause WebGL frameloops to 0% GPU usage when off-screen or minimized.
+ * Used to pause WebGL frameloops and marquee animations to 0% GPU/CPU usage when off-screen.
  */
 export function useCanvasActive(
   ref: RefObject<HTMLElement | null>,

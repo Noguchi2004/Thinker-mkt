@@ -181,3 +181,47 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Adaptive Glass Surfaces (lighter blur kernel; disables backdrop-filter on low-tier GPUs) */
+.thinker-glass-dark {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.thinker-glass-light {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+html[data-perf="low"] .thinker-glass-dark {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(8, 13, 26, 0.96) !important;
+}
+
+html[data-perf="low"] .thinker-glass-light {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: rgba(255, 255, 255, 0.97) !important;
+}
+
+/* Pause purely decorative infinite CSS loops on low-tier hardware */
+html[data-perf="low"] .animate-wave-bar,
+html[data-perf="low"] .animate-pulse-ring,
+html[data-perf="low"] .animate-shimmer-sweep,
+html[data-perf="low"] .animate-ping,
+html[data-perf="low"] .animate-bounce {
+  animation: none !important;
+}
+
+/* Skip layout/paint for off-screen non-pinned sections below the fold */
+.section-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+/* Repaint isolation for animated cards/sections */
+.contain-paint {
+  contain: layout style paint;
+}
+

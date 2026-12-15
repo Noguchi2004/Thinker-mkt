@@ -5,6 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer, Float } from "@react-three/drei";
 import * as THREE from "three";
 import { useCanvasActive, usePerformanceTier } from "@/lib/performance";
+import { FpsWatchdog, ThrottledFrameDriver } from "./FpsWatchdog";
 
 interface BlueprintBoxProps {
   position: [number, number, number];
@@ -484,7 +485,7 @@ export default function ArchitecturalHeroScene() {
   return (
     <div ref={wrapRef} className="w-full h-full">
       <Canvas
-        frameloop={isActive ? "always" : "never"}
+        frameloop={!isActive ? "never" : isHigh ? "always" : "demand"}
         dpr={isHigh ? [1, 1.5] : 1}
         camera={{ position: [0.4, 1.15, 6.1], fov: 36 }}
         gl={{
@@ -493,6 +494,8 @@ export default function ArchitecturalHeroScene() {
           powerPreference: isHigh ? "high-performance" : "low-power",
         }}
       >
+        <FpsWatchdog tier={tier} active={isActive} />
+        {!isHigh && <ThrottledFrameDriver active={isActive} fps={30} />}
         <ambientLight intensity={isHigh ? 0.42 : 0.65} color="#8FA6FF" />
         <directionalLight position={[5, 7, 5]} intensity={isHigh ? 1.15 : 1.35} color="#DCE6FF" />
         <directionalLight position={[-5, 2, -4]} intensity={0.85} color="#7B95FF" />

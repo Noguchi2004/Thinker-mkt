@@ -24,7 +24,7 @@ export function DepoimentosSection() {
   return (
     <section
       id="depoimentos"
-      className="relative w-full bg-[#F5F6FA] text-[#0B1221] py-24 sm:py-32 border-t border-[#0B1221]/8"
+      className="relative w-full bg-[#F5F6FA] text-[#0B1221] py-24 sm:py-32 border-t border-[#0B1221]/8 section-cv-auto"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         {/* Header Row */}

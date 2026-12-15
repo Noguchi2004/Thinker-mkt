@@ -125,7 +125,7 @@ export function DiagnosticoSection({ preselectedTopic }: DiagnosticoSectionProps
   return (
     <section
       id="diagnostico"
-      className="relative w-full bg-[#070B16] text-white py-24 sm:py-32 border-t border-white/5 overflow-hidden"
+      className="relative w-full bg-[#070B16] text-white py-24 sm:py-32 border-t border-white/5 overflow-hidden section-cv-auto"
     >
       {/* Ambient Radial Aura (pure radial-gradient, GPU friendly) */}
       <div

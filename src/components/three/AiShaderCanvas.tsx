@@ -5,6 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer, Float } from "@react-three/drei";
 import * as THREE from "three";
 import { useCanvasActive, usePerformanceTier } from "@/lib/performance";
+import { FpsWatchdog, ThrottledFrameDriver } from "./FpsWatchdog";
 
 interface AiOrbRigProps {
   primaryColor: string;
@@ -196,7 +197,7 @@ export default function AiShaderCanvas({
   return (
     <div ref={wrapRef} className="w-full h-full">
       <Canvas
-        frameloop={isActive ? "always" : "never"}
+        frameloop={!isActive ? "never" : isHigh ? "always" : "demand"}
         dpr={isHigh ? [1, 1.5] : 1}
         camera={{ position: [0, 0, 4.4], fov: 42 }}
         gl={{
@@ -205,6 +206,8 @@ export default function AiShaderCanvas({
           powerPreference: isHigh ? "high-performance" : "low-power",
         }}
       >
+        <FpsWatchdog tier={tier} active={isActive} />
+        {!isHigh && <ThrottledFrameDriver active={isActive} fps={30} />}
         <ambientLight intensity={isHigh ? 0.45 : 0.72} color={primaryColor} />
         <directionalLight position={[4, 4, 4]} intensity={1.35} color="#FFFFFF" />
         <pointLight position={[-3, -2, 3]} intensity={2.2} color={secondaryColor} />

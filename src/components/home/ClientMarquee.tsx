@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CLIENT_LOGOS } from "@/data/thinkerData";
+import { usePerformanceTier } from "@/lib/performance";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -13,10 +14,11 @@ export function ClientMarquee() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const skewWrapRef = useRef<HTMLDivElement>(null);
+  const { tier } = usePerformanceTier();
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      if (!trackRef.current || !skewWrapRef.current) return;
+      if (!trackRef.current || !skewWrapRef.current || !sectionRef.current) return;
 
       const tween = gsap.to(trackRef.current, {
         xPercent: -50,
@@ -25,9 +27,30 @@ export function ClientMarquee() {
         repeat: -1,
       });
 
-      const clampSkew = gsap.utils.clamp(-7, 7);
+      // Pause marquee animation automatically when scrolled off-screen (0% idle CPU/GPU)
+      let observer: IntersectionObserver | null = null;
+      if (typeof IntersectionObserver !== "undefined") {
+        observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries[0]?.isIntersecting ?? true;
+            if (visible) {
+              tween.play();
+            } else {
+              tween.pause();
+            }
+          },
+          { rootMargin: "120px" }
+        );
+        observer.observe(sectionRef.current);
+      }
+
+      if (tier === "low") {
+        return () => observer?.disconnect();
+      }
+
+      const clampSkew = gsap.utils.clamp(-6, 6);
       const setSkew = gsap.quickTo(skewWrapRef.current, "skewX", {
-        duration: 0.45,
+        duration: 0.4,
         ease: "power3.out",
       });
 
@@ -39,35 +62,36 @@ export function ClientMarquee() {
         end: "bottom top",
         onUpdate: (self) => {
           const velocity = self.getVelocity();
-          const boost = Math.min(3.8, Math.abs(velocity) / 480);
+          const boost = Math.min(3.4, Math.abs(velocity) / 520);
           const dir = velocity >= 0 ? 1 : -1;
 
-          gsap.to(tween, {
-            timeScale: dir * (1 + boost),
-            duration: 0.25,
-            overwrite: true,
-          });
-
-          setSkew(clampSkew((velocity / 260) * -1));
+          // Direct timeScale mutation (zero per-frame tween allocations)
+          tween.timeScale(dir * (1 + boost));
+          setSkew(clampSkew((velocity / 280) * -1));
 
           if (resetTimeout) clearTimeout(resetTimeout);
           resetTimeout = setTimeout(() => {
-            gsap.to(tween, { timeScale: 1, duration: 0.8, ease: "power2.out" });
+            tween.timeScale(1);
             setSkew(0);
-          }, 140);
+          }, 150);
         },
       });
+
+      return () => {
+        if (resetTimeout) clearTimeout(resetTimeout);
+        observer?.disconnect();
+      };
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [tier]);
 
   const items = [...CLIENT_LOGOS, ...CLIENT_LOGOS];
 
   return (
     <section
       ref={sectionRef}
-      className="relative w-full bg-[#F5F6FA] text-[#0B1221] py-12 sm:py-14 border-y border-[#0B1221]/8 overflow-hidden"
+      className="relative w-full bg-[#F5F6FA] text-[#0B1221] py-12 sm:py-14 border-y border-[#0B1221]/8 overflow-hidden contain-paint"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8 mb-6 flex items-center justify-between">
         <p className="font-mono-tech text-[11px] font-semibold tracking-[0.24em] text-[#525B70] uppercase flex items-center gap-2.5">
@@ -90,10 +114,7 @@ export function ClientMarquee() {
             className="flex items-center whitespace-nowrap w-max will-change-transform"
           >
             {items.map((client, idx) => (
-              <div
-                key={`${client}-${idx}`}
-                className="inline-flex items-center group"
-              >
+              <div key={`${client}-${idx}`} className="inline-flex items-center group">
                 <span className="font-display text-lg sm:text-2xl md:text-[1.65rem] font-bold tracking-[-0.02em] text-[#0B1221]/85 group-hover:text-[#0B1221] transition-colors px-6 sm:px-8">
                   {client}
                 </span>

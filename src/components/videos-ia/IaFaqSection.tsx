@@ -11,7 +11,7 @@ export function IaFaqSection() {
   return (
     <section
       id="faq-ia"
-      className="relative w-full bg-[#F5F6FA] text-[#0B1221] py-24 sm:py-32 border-t border-[#0B1221]/8"
+      className="relative w-full bg-[#F5F6FA] text-[#0B1221] py-24 sm:py-32 border-t border-[#0B1221]/8 section-cv-auto"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">

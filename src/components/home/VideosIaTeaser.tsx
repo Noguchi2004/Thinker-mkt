@@ -37,7 +37,7 @@ export function VideosIaTeaser() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full bg-[#080D1A] text-white py-20 sm:py-28 overflow-hidden"
+      className="relative w-full bg-[#080D1A] text-white py-20 sm:py-28 overflow-hidden contain-paint"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         <div className="ia-teaser-card relative rounded-[32px] bg-[#111A2E] border border-[#93A8FF]/22 overflow-hidden p-8 sm:p-12 lg:p-16 shadow-[0_35px_95px_rgba(4,7,15,0.75)]">
@@ -87,7 +87,7 @@ export function VideosIaTeaser() {
 
             {/* Right Procedural AI Pipeline Preview */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl bg-[#080D1A]/85 backdrop-blur-xl border border-[#93A8FF]/22 p-5 sm:p-6 space-y-4">
+              <div className="rounded-2xl bg-[#080D1A]/88 thinker-glass-dark border border-[#93A8FF]/22 p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between font-mono-tech text-[10px] tracking-[0.2em] text-white/50 uppercase">
                   <span>ENGINE CRIATIVA THINKER</span>
                   <span className="text-[#84CC16] flex items-center gap-1.5">

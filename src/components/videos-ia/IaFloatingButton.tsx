@@ -15,7 +15,7 @@ export function IaFloatingButton({ onClick }: IaFloatingButtonProps) {
         onClick={onClick}
         cursorLabel="CRIAR COM IA"
         ariaLabel="Montar meu vídeo com IA"
-        className="group inline-flex items-center gap-3 pl-3 pr-5 py-3 rounded-full bg-[#080D1A]/94 hover:bg-[#111A2E] text-white border border-[#93A8FF]/28 backdrop-blur-xl shadow-[0_14px_40px_rgba(4,7,15,0.45)] transition-all"
+        className="group inline-flex items-center gap-3 pl-3 pr-5 py-3 rounded-full bg-[#080D1A]/94 hover:bg-[#111A2E] text-white border border-[#93A8FF]/28 thinker-glass-dark shadow-[0_12px_32px_rgba(4,7,15,0.42)] transition-all"
       >
         <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-[#84CC16] text-[#080D1A]">
           <span className="absolute inset-0 rounded-full bg-[#84CC16]/50 animate-pulse-ring" />

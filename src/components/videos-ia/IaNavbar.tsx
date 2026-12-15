@@ -40,10 +40,10 @@ export function IaNavbar({ onOpenBriefing }: IaNavbarProps) {
       <header className="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 pt-4 pointer-events-none">
         <nav
           aria-label="Navegação Vídeos com IA"
-          className={`pointer-events-auto mx-auto max-w-7xl rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between transition-all duration-500 ${
+          className={`pointer-events-auto mx-auto max-w-7xl rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between transition-all duration-500 thinker-glass-light ${
             scrolled
-              ? "bg-white/88 backdrop-blur-xl border border-[#0B1221]/10 shadow-[0_14px_40px_rgba(11,18,33,0.1)]"
-              : "bg-white/70 backdrop-blur-md border border-[#0B1221]/8"
+              ? "bg-white/90 border border-[#0B1221]/10 shadow-[0_12px_34px_rgba(11,18,33,0.1)]"
+              : "bg-white/76 border border-[#0B1221]/8"
           }`}
         >
           {/* Logo returns to Home / */}
@@ -112,7 +112,7 @@ export function IaNavbar({ onOpenBriefing }: IaNavbarProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -14 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-x-4 top-[84px] z-50 lg:hidden rounded-2xl bg-white/95 backdrop-blur-xl border border-[#0B1221]/12 p-5 shadow-2xl"
+            className="fixed inset-x-4 top-[84px] z-50 lg:hidden rounded-2xl bg-white/96 thinker-glass-light border border-[#0B1221]/12 p-5 shadow-2xl"
           >
             <div className="flex flex-col gap-1.5">
               {IA_NAV_LINKS.map((item) =>

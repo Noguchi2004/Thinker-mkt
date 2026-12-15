@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePerformanceTier } from "@/lib/performance";
 
 interface MagneticButtonProps {
   children: React.ReactNode;
@@ -30,35 +31,43 @@ export function MagneticButton({
   disabled = false,
   ariaLabel,
 }: MagneticButtonProps) {
+  const { tier } = usePerformanceTier();
   const ref = useRef<HTMLElement>(null);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (disabled || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const relX = e.clientX - (rect.left + rect.width / 2);
-    const relY = e.clientY - (rect.top + rect.height / 2);
-    setOffset({
-      x: Math.max(-14, Math.min(14, relX * strength)),
-      y: Math.max(-10, Math.min(10, relY * strength)),
+    if (disabled || tier === "low" || !ref.current) return;
+    const el = ref.current;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const relX = clientX - (rect.left + rect.width / 2);
+      const relY = clientY - (rect.top + rect.height / 2);
+      const x = Math.max(-14, Math.min(14, relX * strength));
+      const y = Math.max(-10, Math.min(10, relY * strength));
+      el.style.transition = "transform 0.12s linear";
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     });
   };
 
   const handleMouseLeave = () => {
-    setOffset({ x: 0, y: 0 });
-  };
-
-  const style: React.CSSProperties = {
-    transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-    transition:
-      offset.x === 0 && offset.y === 0
-        ? "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)"
-        : "transform 0.12s linear",
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (!ref.current) return;
+    ref.current.style.transition = "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)";
+    ref.current.style.transform = "translate3d(0px, 0px, 0)";
   };
 
   const commonProps = {
     className: `inline-flex items-center justify-center will-change-transform ${className}`,
-    style,
     onMouseMove: handleMouseMove,
     onMouseLeave: handleMouseLeave,
     "data-cursor": cursorLabel,
@@ -66,7 +75,8 @@ export function MagneticButton({
   };
 
   if (href) {
-    const isExternal = href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("tel:");
+    const isExternal =
+      href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("tel:");
     const isHash = href.startsWith("#");
 
     if (isExternal || isHash) {

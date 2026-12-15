@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -8,8 +9,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
 import { Preloader } from "./Preloader";
 import { CustomCursor } from "./CustomCursor";
-import { PrivacyModal } from "./PrivacyModal";
 import { usePerformanceTier } from "@/lib/performance";
+
+const PrivacyModal = dynamic(
+  () => import("./PrivacyModal").then((mod) => mod.PrivacyModal),
+  { ssr: false }
+);
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -36,6 +41,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const { tier, reducedMotion } = usePerformanceTier();
   const lenisRef = useRef<Lenis | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [privacyMounted, setPrivacyMounted] = useState(false);
 
   // Initialize Lenis synced with GSAP ticker on medium/high tiers.
   // On low-tier hardware or reduced motion, use native compositor scrolling for zero jank.
@@ -145,7 +151,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     [reducedMotion]
   );
 
-  const openPrivacyModal = useCallback(() => setPrivacyOpen(true), []);
+  const openPrivacyModal = useCallback(() => {
+    setPrivacyMounted(true);
+    setPrivacyOpen(true);
+  }, []);
   const getLenis = useCallback(() => lenisRef.current, []);
 
   return (
@@ -165,7 +174,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
         </motion.div>
       </AnimatePresence>
 
-      <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      {privacyMounted && (
+        <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      )}
     </SmoothScrollContext.Provider>
   );
 }

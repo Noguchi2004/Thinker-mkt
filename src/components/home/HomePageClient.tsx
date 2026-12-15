@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { HomeNavbar } from "./HomeNavbar";
 import { HomeHero } from "./HomeHero";
 import { ClientMarquee } from "./ClientMarquee";
@@ -13,15 +14,21 @@ import { DepoimentosSection } from "./DepoimentosSection";
 import { FaqSection } from "./FaqSection";
 import { HomeFooter } from "./HomeFooter";
 import { HomeFloatingWhatsApp } from "./HomeFloatingWhatsApp";
-import { ShowreelModal } from "./ShowreelModal";
+
+const ShowreelModal = dynamic(
+  () => import("./ShowreelModal").then((mod) => mod.ShowreelModal),
+  { ssr: false }
+);
 
 export function HomePageClient() {
   const [showreelOpen, setShowreelOpen] = useState(false);
+  const [showreelMounted, setShowreelMounted] = useState(false);
   const [showreelIndex, setShowreelIndex] = useState(0);
   const [diagnosticTopic, setDiagnosticTopic] = useState<string | null>(null);
 
   const handleOpenShowreel = (index: number) => {
     setShowreelIndex(index);
+    setShowreelMounted(true);
     setShowreelOpen(true);
   };
 
@@ -29,8 +36,8 @@ export function HomePageClient() {
     <div className="relative bg-[#070B14]">
       <HomeNavbar />
 
-      {/* Main Content Curtain Wrapper (slides over the sticky curtain footer) */}
-      <main className="relative z-10 bg-[#080D1A] shadow-[0_28px_80px_rgba(0,0,0,0.68)] lg:rounded-b-[36px] overflow-x-clip">
+      {/* Main Content Curtain Wrapper (lightweight border instead of massive full-page blur shadow) */}
+      <main className="relative z-10 bg-[#080D1A] border-b border-white/10 lg:rounded-b-[36px] overflow-x-clip">
         <HomeHero onOpenShowreel={handleOpenShowreel} />
         <ClientMarquee />
         <ComoAtuamosSection />
@@ -51,12 +58,14 @@ export function HomePageClient() {
       {/* Floating WhatsApp Pill */}
       <HomeFloatingWhatsApp />
 
-      {/* Interactive Showreel Modal */}
-      <ShowreelModal
-        open={showreelOpen}
-        initialIndex={showreelIndex}
-        onClose={() => setShowreelOpen(false)}
-      />
+      {/* Lazy-Loaded Interactive Showreel Modal */}
+      {showreelMounted && (
+        <ShowreelModal
+          open={showreelOpen}
+          initialIndex={showreelIndex}
+          onClose={() => setShowreelOpen(false)}
+        />
+      )}
     </div>
   );
 }

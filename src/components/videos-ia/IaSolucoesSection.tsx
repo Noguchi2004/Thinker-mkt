@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { IA_SOLUTIONS, AiSolutionRow } from "@/data/thinkerData";
@@ -10,15 +10,28 @@ interface IaSolucoesSectionProps {
 }
 
 export function IaSolucoesSection({ onSelectSolution }: IaSolucoesSectionProps) {
-  const listRef = useRef<HTMLDivElement>(null);
+  const previewPosRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
 
   const hoveredItem: AiSolutionRow | null =
     hoveredIdx !== null ? IA_SOLUTIONS[hoveredIdx] : null;
 
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    setCursorPos({ x: e.clientX, y: e.clientY });
+    const x = e.clientX + 28;
+    const y = e.clientY - 110;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      if (previewPosRef.current) {
+        previewPosRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
+    });
   };
 
   return (
@@ -52,7 +65,6 @@ export function IaSolucoesSection({ onSelectSolution }: IaSolucoesSectionProps) 
 
           {/* Right 4 Interactive Editorial Rows */}
           <div
-            ref={listRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={() => setHoveredIdx(null)}
             className="lg:col-span-7 divide-y divide-[#0B1221]/12 border-y border-[#0B1221]/12"
@@ -68,7 +80,9 @@ export function IaSolucoesSection({ onSelectSolution }: IaSolucoesSectionProps) 
                   onClick={() => onSelectSolution?.(idx)}
                   data-cursor="CRIAR COM IA"
                   className={`group relative w-full text-left py-8 sm:py-9 px-4 sm:px-6 -mx-4 sm:-mx-6 rounded-2xl transition-all duration-300 ${
-                    isHovered ? "bg-white shadow-[0_18px_50px_rgba(11,18,33,0.08)]" : "bg-transparent"
+                    isHovered
+                      ? "bg-white shadow-[0_18px_50px_rgba(11,18,33,0.08)]"
+                      : "bg-transparent"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -111,13 +125,12 @@ export function IaSolucoesSection({ onSelectSolution }: IaSolucoesSectionProps) 
         </div>
       </div>
 
-      {/* Floating Cursor-Following Editorial Preview (Desktop — Vanta 365 Style) */}
+      {/* Floating Cursor-Following Editorial Preview — positioned via ref (0 React re-renders on mousemove) */}
       <div
+        ref={previewPosRef}
         aria-hidden="true"
         className="pointer-events-none fixed top-0 left-0 z-[70] hidden xl:block will-change-transform"
-        style={{
-          transform: `translate3d(${cursorPos.x + 28}px, ${cursorPos.y - 110}px, 0)`,
-        }}
+        style={{ transform: "translate3d(-9999px, -9999px, 0)" }}
       >
         <AnimatePresence mode="wait">
           {hoveredItem && (
@@ -128,7 +141,7 @@ export function IaSolucoesSection({ onSelectSolution }: IaSolucoesSectionProps) 
               exit={{ opacity: 0, scale: 0.92 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              <div className="w-[260px] rounded-2xl bg-[#080D1A]/95 border border-[#93A8FF]/35 p-4 shadow-[0_28px_70px_rgba(4,7,15,0.55)] backdrop-blur-xl text-white overflow-hidden">
+              <div className="w-[260px] rounded-2xl bg-[#080D1A]/95 thinker-glass-dark border border-[#93A8FF]/35 p-4 shadow-[0_24px_60px_rgba(4,7,15,0.5)] text-white overflow-hidden">
                 <div
                   className="relative h-32 rounded-xl overflow-hidden mb-3 flex flex-col justify-between p-3"
                   style={{

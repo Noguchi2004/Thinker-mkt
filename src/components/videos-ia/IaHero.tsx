@@ -180,7 +180,7 @@ export function IaHero({ onOpenBriefing, onOpenPortfolio }: IaHeroProps) {
                   type="button"
                   onClick={handleNext}
                   data-cursor="EXPLORAR"
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0B1221]/80 backdrop-blur-md border border-white/15 font-mono-tech text-xs font-semibold text-white hover:border-[#8FA6FF] transition-colors"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0B1221]/84 thinker-glass-dark border border-white/15 font-mono-tech text-xs font-semibold text-white hover:border-[#8FA6FF] transition-colors"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16] animate-pulse" />
                   {activeScene.index} / 04
@@ -208,7 +208,7 @@ export function IaHero({ onOpenBriefing, onOpenPortfolio }: IaHeroProps) {
 
               {/* Center Prompt Tag + Subtle Editing HUD */}
               <div className="relative z-10 my-auto flex flex-col items-center text-center px-2">
-                <span className="px-3 py-1 rounded-full bg-[#080D1A]/75 backdrop-blur-md border border-[#38BDF8]/35 font-mono-tech text-[10px] tracking-[0.18em] text-[#38BDF8] uppercase mb-3">
+                <span className="px-3 py-1 rounded-full bg-[#080D1A]/82 thinker-glass-dark border border-[#38BDF8]/35 font-mono-tech text-[10px] tracking-[0.18em] text-[#38BDF8] uppercase mb-3">
                   {activeScene.promptTag}
                 </span>
                 <div className="font-display font-bold text-lg text-white leading-snug drop-shadow">
@@ -222,7 +222,7 @@ export function IaHero({ onOpenBriefing, onOpenPortfolio }: IaHeroProps) {
               {/* Bottom Editing Timeline + Waveform + Caption + Circular Play */}
               <div className="relative z-10 space-y-4">
                 {/* Simulated NLE Video + Audio Timeline */}
-                <div className="rounded-2xl bg-[#0B1221]/82 backdrop-blur-md border border-white/12 p-3 space-y-2">
+                <div className="rounded-2xl bg-[#0B1221]/86 thinker-glass-dark border border-white/12 p-3 space-y-2">
                   <div className="flex items-center justify-between font-mono-tech text-[9px] text-white/55">
                     <span>TIMELINE · AI RENDER</span>
                     <span className="text-[#8FA6FF]">24 FPS</span>

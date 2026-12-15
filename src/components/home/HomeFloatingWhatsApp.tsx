@@ -14,7 +14,7 @@ export function HomeFloatingWhatsApp() {
         rel="noopener noreferrer"
         cursorLabel="WHATSAPP"
         ariaLabel="Falar com a Thinker pelo WhatsApp"
-        className="group inline-flex items-center gap-3 pl-3.5 pr-5 py-3 rounded-full bg-[#0B1221]/92 hover:bg-[#111A2E] text-white border border-[#93A8FF]/25 backdrop-blur-xl shadow-[0_14px_38px_rgba(4,7,15,0.6)] transition-all"
+        className="group inline-flex items-center gap-3 pl-3.5 pr-5 py-3 rounded-full bg-[#0B1221]/94 hover:bg-[#111A2E] text-white border border-[#93A8FF]/25 thinker-glass-dark shadow-[0_12px_32px_rgba(4,7,15,0.52)] transition-all"
       >
         <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-[#84CC16] text-[#080D1A]">
           <span className="absolute inset-0 rounded-full bg-[#84CC16]/50 animate-pulse-ring" />

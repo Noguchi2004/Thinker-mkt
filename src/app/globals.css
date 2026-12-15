@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy-950: #070b14;
+  --color-navy-900: #080d1a;
+  --color-navy-850: #0b1221;
+  --color-navy-800: #111a2e;
+  --color-editorial: #f5f6fa;
+  --color-editorial-ink: #0b1221;
+  --color-editorial-muted: #525b70;
+  --color-periwinkle: #8fa6ff;
+  --color-periwinkle-deep: #7b95ff;
+  --color-sky-cyan: #38bdf8;
+  --color-aura-violet: #7c5cff;
+  --color-aura-teal: #4fd1c5;
+  --color-lime-pulse: #84cc16;
+
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+:root {
+  --bg-dark-primary: #080d1a;
+  --bg-dark-secondary: #0b1221;
+  --bg-dark-card: #111a2e;
+  --border-surgical: rgba(147, 168, 255, 0.14);
+  --bg-editorial: #f5f6fa;
+  --ink-editorial: #0b1221;
+  --ink-editorial-muted: #525b70;
+  --accent-primary: #8fa6ff;
+  --accent-deep: #7b95ff;
+  --accent-cyan: #38bdf8;
+  --accent-lime: #84cc16;
+}
+
+html {
+  background-color: #080d1a;
+  color: #f5f6fa;
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  background-color: #080d1a;
+  color: #f5f6fa;
+  overflow-x: clip;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button,
+  body.custom-cursor-active [role="button"] {
+    cursor: none !important;
+  }
+}
+
+/* Display typography helpers */
+.font-display {
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* Signature gradients */
+.text-thinker-gradient {
+  background: linear-gradient(110deg, #8fa6ff 0%, #5cc8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-thinker-signature {
+  background: linear-gradient(120deg, #7b95ff 0%, #38bdf8 100%);
+}
+
+.bg-thinker-aura {
+  background: linear-gradient(135deg, #7c5cff 0%, #7b95ff 50%, #4fd1c5 100%);
+}
+
+/* Surgical border card */
+.thinker-card-dark {
+  background: #111a2e;
+  border: 1px solid rgba(147, 168, 255, 0.14);
+}
+
+/* Subtle architectural grid background */
+.bg-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(143, 166, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 166, 255, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 18, 33, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 18, 33, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Shimmer effect for signature banner */
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSlide 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Waveform bar animation */
+@keyframes wavePulse {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-wave-bar {
+  animation: wavePulse 1.4s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* Slow ambient pulse */
+@keyframes pulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Custom selection */
+::selection {
+  background: rgba(143, 166, 255, 0.32);
+  color: #ffffff;
+}
+
+/* Hide scrollbars on horizontal utility rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
